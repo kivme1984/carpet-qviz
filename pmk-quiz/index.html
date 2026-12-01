@@ -166,7 +166,7 @@
   }
 
 
-  
+
 
 
   /* Мобильная версия */
@@ -265,7 +265,7 @@
   .step-label span:last-child { color: var(--yellow); font-weight: 700; }
 
 
-  
+
 
 
   /* Hide progress on welcome screen */
@@ -595,7 +595,7 @@
   .input-group label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; font-weight: 700; }
 
 
-  
+
 
 
   /* Slider styles */
@@ -1039,7 +1039,7 @@
   .result-emoji { font-size: 56px; margin-bottom: 16px; display: block; }
 
 
-  
+
 
 
   /* Пульсирующая желтая звезда */
@@ -1069,7 +1069,7 @@
   }
 
 
-  
+
 
 
   @keyframes pulseStar {
@@ -1102,7 +1102,7 @@
   }
 
 
-  
+
 
 
   .result-title { font-family: 'Manrope', sans-serif; font-size: 28px; font-weight: 900; margin-bottom: 8px; }
@@ -4429,7 +4429,7 @@ button:focus-visible { outline:2px solid var(--yellow); outline-offset:3px; }
           <strong>Постоянный клиент — скидка 10%</strong>
 
 
-          <span>На весь заказ вместо скидки 5%. Проверим по базе.</span>
+          <span>10% от суммы заказа с учётом допработ и доставки. Подтвердим статус перед применением.</span>
 
 
         </div>
@@ -4512,6 +4512,9 @@ button:focus-visible { outline:2px solid var(--yellow); outline-offset:3px; }
 
           <input type="text" id="inp-email" placeholder="ул. Звездинка, д. 5, подъезд 2, этаж 3, кв. 25">
 
+          <label for="delivery-zone">Зона доставки</label>
+          <select id="delivery-zone" onchange="setDeliveryZone(this.value)"><option value="city">Нижний Новгород — включено</option><option value="suburb">Пригород — +500 ₽ за заказ туда и обратно</option></select>
+
 
         </div>
 
@@ -4531,7 +4534,7 @@ button:focus-visible { outline:2px solid var(--yellow); outline-offset:3px; }
           <strong>Постоянный клиент — скидка 10%</strong>
 
 
-          <span>На весь заказ вместо скидки 5%. Проверим по базе.</span>
+          <span>10% от суммы заказа с учётом допработ и доставки. Подтвердим статус перед применением.</span>
 
 
         </div>
@@ -4752,22 +4755,22 @@ var PRICES = {
     'Безворсные (синтетика)': { price: 350, icon: '<img src="https://static.tildacdn.com/tila6531-3561-4862-b736-303462653432/pmk-quiz-thumb-2.webp" style="width:144px;height:144px;object-fit:cover;border-radius:12px;flex-shrink:0;">',  desc: 'Синтетика, безворсовые' },
 
 
-    'Средний ворс (синтетика)': { price: 350, icon: '<img src="https://static.tildacdn.com/tila6530-3563-4963-b835-613931323734/pmk-quiz-thumb-3.webp" style="width:144px;height:144px;object-fit:cover;border-radius:12px;flex-shrink:0;">',  desc: 'Синтетика, ворс до 1 см' },
+    'Средний ворс (синтетика)': { price: 400, icon: '<img src="https://static.tildacdn.com/tila6530-3563-4963-b835-613931323734/pmk-quiz-thumb-3.webp" style="width:144px;height:144px;object-fit:cover;border-radius:12px;flex-shrink:0;">',  desc: 'Синтетика, ворс до 1 см' },
 
 
-    'Средний ворс (шерсть)': { price: 400, icon: '<img src="https://static.tildacdn.com/tila3135-3561-4339-b034-316562333365/pmk-quiz-thumb-4.webp" style="width:144px;height:144px;object-fit:cover;border-radius:12px;flex-shrink:0;">', desc: 'Шерсть, ворс до 1 см' },
+    'Средний ворс (шерсть)': { price: 450, icon: '<img src="https://static.tildacdn.com/tila3135-3561-4339-b034-316562333365/pmk-quiz-thumb-4.webp" style="width:144px;height:144px;object-fit:cover;border-radius:12px;flex-shrink:0;">', desc: 'Шерсть, ворс до 1 см' },
 
 
-    'Высокий ворс (любой материал)': { price: 450, icon: '<img src="https://static.tildacdn.com/tila3335-3732-4630-b430-343765356235/pmk-quiz-thumb-5.webp" style="width:144px;height:144px;object-fit:cover;border-radius:12px;flex-shrink:0;">', desc: 'Ворс более 1 см, любой материал' },
+    'Высокий ворс (любой материал)': { price: 500, icon: '<img src="https://static.tildacdn.com/tila3335-3732-4630-b430-343765356235/pmk-quiz-thumb-5.webp" style="width:144px;height:144px;object-fit:cover;border-radius:12px;flex-shrink:0;">', desc: 'Ворс более 1 см, любой материал' },
 
 
-    'Деликатные ткани (вискоза/шёлк/хлопок)': { price: 800, icon: '<img src="https://static.tildacdn.com/tila3364-3863-4339-b530-613261613264/pmk-quiz-thumb-6.webp" style="width:144px;height:144px;object-fit:cover;border-radius:12px;flex-shrink:0;">', desc: 'Вискоза, шёлк, хлопок' },
+    'Деликатные ткани (вискоза/шёлк/хлопок)': { price: 850, icon: '<img src="https://static.tildacdn.com/tila3364-3863-4339-b530-613261613264/pmk-quiz-thumb-6.webp" style="width:144px;height:144px;object-fit:cover;border-radius:12px;flex-shrink:0;">', desc: 'Вискоза, шёлк, хлопок' },
 
 
   },
 
 
-  conditioner_per_rug: 350,
+  conditioner_per_rug: 300,
 
 
   odor_removal_per_rug: 700,
@@ -4782,7 +4785,7 @@ var PRICES = {
   pet_hair_per_m2: 150,
 
 
-  stain_per_rug: 600,  // Объединенная цена для пятен
+  stain_per_rug: 500,  // Локальные пятна; сложная обработка — 1 000 ₽
 
 
   pile_lift_per_m2: 150,
@@ -4800,7 +4803,7 @@ var PRICES = {
   loyal_percent: 10,
 
 
-  additional_rug_percent: 5
+  additional_rug_percent: 0
 
 
 };
@@ -4809,19 +4812,21 @@ var PRICES = {
 var EXTRAS = [
 
 
-  { key: 'conditioner', label: 'Кондиционер для ковра', desc: 'После основной стирки помогает нейтрализовать остатки моющего средства, делает ворс мягче и приятнее на ощупь. Особенно рекомендуем для детских, шерстяных и ковров с длинным ворсом.', icon: '<img src="https://static.tildacdn.com/tila3963-6132-4636-a166-383462323865/pmk-quiz-thumb-7.webp" style="width:144px;height:144px;object-fit:cover;border-radius:12px;flex-shrink:0;">', priceStr: '+350 ₽/ковёр', hint: 'Мягкость ворса и лёгкий свежий аромат' },
+  { key: 'conditioner', label: 'Кондиционер для ковра', desc: 'После основной стирки помогает нейтрализовать остатки моющего средства, делает ворс мягче и приятнее на ощупь. Особенно рекомендуем для детских, шерстяных и ковров с длинным ворсом.', icon: '<img src="https://static.tildacdn.com/tila3963-6132-4636-a166-383462323865/pmk-quiz-thumb-7.webp" style="width:144px;height:144px;object-fit:cover;border-radius:12px;flex-shrink:0;">', priceStr: '+300 ₽/ковёр', hint: 'Мягкость ворса и лёгкий свежий аромат' },
 
 
-  { key: 'odor', label: 'Удаление запаха мочи', desc: 'Это отдельная обработка источника запаха, а не маскировка ароматизатором. Состав выдерживается и воздействует на источник запаха в ворсе и основании, затем выполняются полноценная основная стирка и последующее ополаскивание.', icon: '<img src="https://static.tildacdn.com/tila6463-3936-4130-b931-636139653739/pmk-quiz-thumb-8.webp" style="width:144px;height:144px;object-fit:cover;border-radius:12px;flex-shrink:0;">', priceStr: '+700 ₽ до 6 м² / +1000 ₽ более 6 м²', hint: 'Важно при моче детей, кошек и собак' },
+  { key: 'odor', label: 'Удаление запаха мочи', desc: 'Это отдельная обработка источника запаха, а не маскировка ароматизатором. Состав выдерживается и воздействует на источник запаха в ворсе и основании, затем выполняются полноценная основная стирка и последующее ополаскивание.', icon: '<img src="https://static.tildacdn.com/tila6463-3936-4130-b931-636139653739/pmk-quiz-thumb-8.webp" style="width:144px;height:144px;object-fit:cover;border-radius:12px;flex-shrink:0;">', priceStr: '+700 ₽ до 6 м² включительно / +1 000 ₽ свыше 6 м²', hint: 'Важно при моче детей, кошек и собак' },
 
 
   { key: 'pet_hair', label: 'Вычёсывание шерсти животных', desc: 'Шерсть часто забивается глубоко в ворс и не выходит полностью при обычной стирке. Механизированное вычёсывание помогает убрать волосы из глубины ковра.', icon: '<img src="https://static.tildacdn.com/tila3764-3436-4464-b233-643631623133/pmk-quiz-thumb-9.webp" style="width:144px;height:144px;object-fit:cover;border-radius:12px;flex-shrink:0;">', priceStr: '+150 ₽/м²', hint: 'Для ковров после животных' },
 
 
-  { key: 'stain', label: 'Удаление пятен', desc: 'Отдельная работа со сложными пятнами: слаймы, маркеры, пластилин, пищевые и другие загрязнения. По пятнам даём честную гарантию до 95%, потому что старые пигменты могут закрепиться в волокне.', icon: '<img src="https://static.tildacdn.com/tila6465-3265-4138-a264-616231336237/pmk-quiz-thumb-10.webp" style="width:144px;height:144px;object-fit:cover;border-radius:12px;flex-shrink:0;">', priceStr: '+600 ₽/ковёр', hint: 'Сложные пятна обрабатываются отдельно' },
+  { key: 'stain', label: 'Удаление пятен', desc: 'Платная специальная обработка. Локальная — 500 ₽/ковёр, сложная — 1 000 ₽/ковёр. Особо сложные случаи согласуются отдельно. Результат зависит от материала и состава пятна; гарантированное удаление не обещаем.', icon: '<img src="https://static.tildacdn.com/tila6465-3265-4138-a264-616231336237/pmk-quiz-thumb-10.webp" style="width:144px;height:144px;object-fit:cover;border-radius:12px;flex-shrink:0;">', priceStr: 'от 500 ₽/ковёр', hint: 'Сложные пятна обрабатываются отдельно' },
+  { key: 'stain_complex', label: 'Сложное пятновыведение', desc: 'Платная специальная обработка. Локальная — 500 ₽/ковёр, сложная — 1 000 ₽/ковёр. Особо сложные случаи согласуются отдельно. Результат зависит от материала и состава пятна; гарантированное удаление не обещаем.', icon: '<img src="https://static.tildacdn.com/tila6465-3265-4138-a264-616231336237/pmk-quiz-thumb-10.webp" style="width:144px;height:144px;object-fit:cover;border-radius:12px;flex-shrink:0;">', priceStr: '+1 000 ₽/ковёр', hint: 'Сложные пятна обрабатываются отдельно' },
 
 
   { key: 'ozonation', label: 'Озонация ковра', desc: 'Дополнительная обработка озоном после стирки и сушки. Помогает освежить ковёр, снизить остаточные запахи и дополнительно обработать ворс от бактерий, клещей и аллергенов.', icon: '<div class="ozone-service-icon"><span>O₃</span><small>ozone</small></div>', priceStr: '+300 ₽/ковёр', hint: 'Рекомендуем для детских ковров, ковров после животных и при запахах' },
+  { key: 'express', label: 'Экспресс-стирка', desc: 'Приоритетное выполнение заказа. Доступность и срок подтвердит менеджер.', icon: '<div class="ozone-service-icon"><span>24</span><small>express</small></div>', priceStr: '+1 000 ₽/заказ', hint: 'Только после подтверждения менеджером' },
 
 
   { key: 'pile_lift', label: 'Расчёсывание и поднятие ворса', desc: 'После стирки длинный ворс может спутаться и лечь неравномерно. Расчёсывание помогает поднять ворс, уложить его аккуратнее и вернуть ковру более эстетичный вид.', icon: '<img src="https://static.tildacdn.com/tila3762-6333-4232-b936-386335613832/pmk-quiz-thumb-11.webp" style="width:144px;height:144px;object-fit:cover;border-radius:12px;flex-shrink:0;">', priceStr: '+150 ₽/м²', hint: 'Рекомендуем для высокого ворса' }
@@ -4852,6 +4857,7 @@ var state = {
 
 
   isLoyal: false,
+  deliveryZone: 'city',
 
 
   nextRugId: 1, promo: {status:'unseen',beforeIds:[]}, editingRugId: null, giftCount: 0, lastConditionerOffer: null,
@@ -5035,7 +5041,7 @@ function showScreen(n, isBack) {
   if (n === 3) document.querySelector('#screen-3 .btn-primary').textContent = state.editingRugId ? 'Сохранить ковёр ✓' : 'Добавить ковёр ✓';
 
 
-  
+
 
 
   // Hide/show progress bar
@@ -5059,7 +5065,7 @@ function showScreen(n, isBack) {
   }
 
 
-  
+
 
 
   updateProgress();
@@ -5179,7 +5185,7 @@ function renderTypeOptions() {
     tile.className = 'option-tile' + (state.cur.type === k ? ' selected' : '');
 
 
-    
+
 
 
     // Применяем фоновое изображение, если оно есть
@@ -5203,7 +5209,7 @@ function renderTypeOptions() {
     }
 
 
-    
+
 
 
     tile.innerHTML =
@@ -5467,7 +5473,7 @@ function updateSliders(sourceSlider) {
   state.cur.length = l;
 
 
-  
+
 
 
   // Обновляем отображение значений
@@ -5479,7 +5485,7 @@ function updateSliders(sourceSlider) {
   document.getElementById('length-display').textContent = l.toFixed(1);
 
 
-  
+
 
 
   // Обновляем площадь
@@ -5618,7 +5624,8 @@ function renderExtrasOptions() {
 
 
       state.cur.extras[ex.key] = !state.cur.extras[ex.key];
-
+      if (ex.key === 'stain') delete state.cur.extras.stain_complex;
+      if (ex.key === 'stain_complex') delete state.cur.extras.stain;
 
       renderExtrasOptions();
 
@@ -5659,10 +5666,10 @@ function calcRug(rug) {
   var rate = PRICES.base[rug.type].price;
 
 
-  if (rug.type === 'Средний ворс (синтетика)' && rug.width >= 3) rate = 450;
+  if (rug.type === 'Средний ворс (синтетика)' && rug.width > 3) rate = Math.max(rate, 500);
 
 
-  var washing = Math.round(rate * area), otherExtras = 0, extras = [];
+  var washing = rate * area, otherExtras = 0, extras = [];
 
 
   var conditioner = rug.extras.conditioner ? PRICES.conditioner_per_rug : 0;
@@ -5677,7 +5684,9 @@ function calcRug(rug) {
   if (rug.extras.pet_hair) { otherExtras += PRICES.pet_hair_per_m2 * area; extras.push('Шерсть жив.'); }
 
 
-  if (rug.extras.stain) { otherExtras += PRICES.stain_per_rug; extras.push('Пятна'); }
+  if (rug.extras.stain_complex) { otherExtras += 1000; extras.push('Сложные пятна'); }
+  else if (rug.extras.stain) { otherExtras += 500; extras.push('Локальные пятна'); }
+  if (rug.extras.express) extras.push('Экспресс');
 
 
   if (rug.extras.pile_lift) { otherExtras += PRICES.pile_lift_per_m2 * area; extras.push('Подъём ворса'); }
@@ -5686,7 +5695,7 @@ function calcRug(rug) {
   if (rug.extras.ozonation) { otherExtras += PRICES.ozonation_per_rug; extras.push('Озонация'); }
 
 
-  otherExtras = Math.round(otherExtras);
+
 
 
   return { total: washing + otherExtras + conditioner, washing: washing, otherExtras: otherExtras, conditioner: conditioner, area: area.toFixed(2), extras: extras };
@@ -5696,133 +5705,36 @@ function calcRug(rug) {
 
 
 function priceOrder(rugs, isLoyal, promo) {
-
-
-  var baseline = promo && promo.beforeIds || [];
-
-
-  var active = !!(promo && promo.status === 'accepted' && rugs.some(function(r) { return baseline.indexOf(r.id) >= 0; }));
-
-
-  var selected = 0;
-
-
   var lines = rugs.map(function(rug) {
-
-
     var raw = calcRug(rug);
-
-
-    var gift = !!rug.extras.conditioner && (++selected % 3 === 0);
-
-
-    var giftSaving = gift ? PRICES.conditioner_per_rug : 0;
-
-
-    var payable = raw.total - giftSaving;
-
-
-    var eligible = active && baseline.indexOf(rug.id) < 0;
-
-
-    var washDiscount = !isLoyal && eligible ? Math.round(raw.washing * PRICES.additional_rug_percent / 100) : 0;
-
-
-    return { id: rug.id, raw: raw, gift: gift, giftSaving: giftSaving, eligible: eligible,
-
-
-      conditioner: raw.conditioner - giftSaving, washDiscount: washDiscount, loyalDiscount: 0,
-
-
-      payableBeforeDiscount: payable, total: payable - washDiscount };
-
-
+    return { id:rug.id, raw:raw, gift:false, giftSaving:0, eligible:false,
+      conditioner:raw.conditioner, washDiscount:0, loyalDiscount:0,
+      payableBeforeDiscount:raw.total, total:raw.total };
   });
-
-
-  var delivery = PRICES.delivery;
-
-
-  var paidServices = lines.reduce(function(n,l) { return n + l.payableBeforeDiscount; }, 0);
-
-
-  var loyalDiscount = isLoyal ? Math.round((paidServices + delivery) * PRICES.loyal_percent / 100) : 0;
-
-
-  // Allocate the rounded loyalty discount so line totals sum to the actual order.
-
-
-  var allocated = 0, accumulated = 0;
-
-
-  if (isLoyal) lines.forEach(function(line) {
-
-
-    accumulated += line.payableBeforeDiscount;
-
-
-    var rounded = Math.round(accumulated * PRICES.loyal_percent / 100);
-
-
-    line.loyalDiscount = rounded - allocated;
-
-
-    allocated = rounded;
-
-
-    line.total = line.payableBeforeDiscount - line.loyalDiscount;
-
-
-  });
-
-
-  var deliveryDiscount = isLoyal ? loyalDiscount - allocated : 0;
-
-
-  var washDiscount = lines.reduce(function(n,l) { return n + l.washDiscount; }, 0);
-
-
-  var gifts = Math.floor(selected / 3);
-
-
-  var giftSaving = gifts * PRICES.conditioner_per_rug;
-
-
-  var discount = washDiscount + loyalDiscount;
-
-
-  var afterDiscount = paidServices + delivery - discount;
-
-
+  var selected = lines.filter(function(line){ return line.conditioner > 0; }).length;
+  var services = lines.reduce(function(sum,line){ return sum + line.raw.total; },0);
+  if (rugs.some(function(rug){ return rug.extras && rug.extras.express; })) services += 1000;
+  var delivery = state.deliveryZone === 'suburb' ? 500 : 0;
+  var gross = services + delivery;
+  var loyalDiscount = isLoyal ? Math.round(gross * PRICES.loyal_percent / 100) : 0;
+  var afterDiscount = gross - loyalDiscount;
   var minimum = rugs.length ? Math.max(0, PRICES.min_order - afterDiscount) : 0;
-
-
-  return { lines: lines, selectedConditioners: selected, freeCount: gifts,
-
-
-    conditionerTotal: (selected - gifts) * PRICES.conditioner_per_rug, conditionerSaving: giftSaving,
-
-
-    servicesTotal: lines.reduce(function(n,l) { return n + l.raw.total; }, 0), paidServices: paidServices,
-
-
-    washDiscount: washDiscount, loyalDiscount: loyalDiscount, discount: discount,
-
-
-    discountPercent: isLoyal ? PRICES.loyal_percent : washDiscount ? PRICES.additional_rug_percent : 0,
-
-
-    delivery: delivery, deliveryDiscount: deliveryDiscount, deliveryPayable: delivery - deliveryDiscount,
-
-
-    minOrderAdjustment: minimum, savings: giftSaving + discount, total: rugs.length ? afterDiscount + minimum : 0,
-
-
-    promotionActive: active };
-
-
+  var discountLeft = loyalDiscount;
+  if (isLoyal) lines.forEach(function(line){
+    var allocation = Math.min(discountLeft, Math.round(line.raw.total * PRICES.loyal_percent / 100));
+    line.loyalDiscount = allocation;
+    line.total = line.raw.total - allocation;
+    discountLeft -= allocation;
+  });
+  var deliveryDiscount = loyalDiscount - lines.reduce(function(sum,line){return sum+line.loyalDiscount;},0);
+  return { lines:lines, selectedConditioners:selected, freeCount:0,
+    conditionerTotal:selected * PRICES.conditioner_per_rug, conditionerSaving:0,
+    servicesTotal:services, paidServices:services, washDiscount:0, loyalDiscount:loyalDiscount,
+    discount:loyalDiscount, discountPercent:isLoyal?PRICES.loyal_percent:0,
+    delivery:delivery, deliveryDiscount:deliveryDiscount, deliveryPayable:delivery-deliveryDiscount,
+    minOrderAdjustment:minimum, savings:loyalDiscount, total:rugs.length?Math.round(Math.max(PRICES.min_order,afterDiscount)):0,
+    promotionActive:false };
 }
-
 
 function ensureRugIds() {
 
@@ -6115,7 +6027,7 @@ function renderRugList() {
     chip.querySelector('.rug-conditioner-selected').hidden = !rug.extras.conditioner;
 
 
-    text(chip.querySelector('[data-conditioner-text]'), '✓ Кондиционер: ' + (line.gift ? 'в подарок · 0 ₽' : fmt(line.conditioner) + ' ₽'));
+    text(chip.querySelector('[data-conditioner-text]'), '✓ Кондиционер: ' + (fmt(line.conditioner) + ' ₽'));
 
 
     var remove = chip.querySelector('.rug-service-remove');
@@ -6193,70 +6105,7 @@ function renderRugList() {
 
 
 
-function renderConditionerOffer(order) {
-
-
-  var el = document.getElementById('conditioner-offer'), count = state.rugs.length;
-
-
-  el.hidden = count < 2;
-
-
-  if (count < 2) { el.innerHTML = ''; return; }
-
-
-  if (count === 2) {
-
-
-    el.innerHTML = '<strong>Кондиционер для трёх ковров — по цене двух</strong><p>Добавьте третий ковёр и выберите кондиционер для всех трёх — одна обработка будет бесплатной.</p>';
-
-
-    return;
-
-
-  }
-
-
-  var gifts = Math.floor(count / 3), full = count * PRICES.conditioner_per_rug, price = (count - gifts) * PRICES.conditioner_per_rug;
-
-
-  var title = count === 3 ? 'Третий кондиционер в подарок!' : count === 6 ? 'Два кондиционера в подарок!' :
-
-
-    gifts === 1 ? 'Кондиционер для ' + count + ' ковров — один в подарок!' : 'Кондиционер для ' + count + ' ковров — ' + gifts + ' в подарок!';
-
-
-  var allSelected = order.selectedConditioners === count;
-
-
-  var difference = price - order.conditionerTotal;
-
-
-  var actualDifference = priceOrder(state.rugs.map(function(r) { return { id:r.id, type:r.type, width:r.width, length:r.length, extras:Object.assign({},r.extras,{conditioner:true}) }; }), state.isLoyal, state.promo).total - order.total;
-
-
-  el.innerHTML = '<strong>' + title + '</strong><p>' + (count === 3 ? 'Добавьте кондиционер для всех трёх ковров и оплатите только два.' : 'Каждая третья выбранная обработка — бесплатно.') + '</p>' +
-
-
-    '<div class="conditioner-offer-price"><del>' + fmt(full) + ' ₽</del> <b>' + fmt(price) + ' ₽</b> за кондиционеры</div>' +
-
-
-    '<p class="offer-saving">Экономия по акции: ' + fmt(gifts * PRICES.conditioner_per_rug) + ' ₽</p>' +
-
-
-    (allSelected ? '<div class="rug-conditioner-selected">✓ Кондиционер выбран для всех ковров. Подарки учтены.</div>' :
-
-
-      '<p>Уже выбрано: ' + order.selectedConditioners + '. Доплата за кондиционеры: ' + fmt(difference) + ' ₽' +
-
-
-      (state.isLoyal || order.minOrderAdjustment ? '. Изменение итога заказа: +' + fmt(actualDifference) + ' ₽' : '') + '.</p>' +
-
-
-      '<button type="button" class="btn btn-outline" onclick="addAllConditioners()">Добавить кондиционер ко всем — ' + fmt(price) + ' ₽</button>');
-
-
-}
+function renderConditionerOffer(order) { var el=document.getElementById('conditioner-offer'); if(!el)return; var count=state.rugs.length; el.hidden=count<1; el.innerHTML=count?'<strong>Дополнительная обработка кондиционером</strong><p>Можно выбрать для каждого ковра отдельно — 300 ₽ за ковёр.</p>':''; }
 
 
 function trackConditionerOffer() {
@@ -6400,61 +6249,7 @@ function continueCheckout() {
 }
 
 
-function goToContacts() {
-
-
-  if (!state.rugs.length) return;
-
-
-  calculateOrder();
-
-
-  if (!state.isLoyal && state.promo.status === 'unseen' && state.rugs.length <= 2) {
-
-
-    var count = state.rugs.length, modal = document.getElementById('rug-discount-offer');
-
-
-    state.promo.status = 'shown';
-
-
-    document.getElementById('rug-offer-title').textContent = count === 1 ? 'Есть ещё ковёр? Добавьте его со скидкой ' + PRICES.additional_rug_percent + '%!' : 'Третий ковёр — со скидкой ' + PRICES.additional_rug_percent + '%!';
-
-
-    document.getElementById('rug-offer-accept').textContent = count === 1 ? 'Добавить ковёр со скидкой ' + PRICES.additional_rug_percent + '%' : 'Добавить третий ковёр со скидкой ' + PRICES.additional_rug_percent + '%';
-
-
-    var anchor = document.querySelector('.screen.active');
-
-
-    modal.style.top = Math.max(window.scrollY + 16, anchor.getBoundingClientRect().top + window.scrollY + 30) + 'px';
-
-
-    modal.showModal();
-
-
-    promotionEvent('calculator_offer_shown', {count:count,percent:PRICES.additional_rug_percent});
-
-
-    // Leave room for the site's fixed mobile navigation above the iframe dialog.
-
-
-    if (parent !== window) parent.postMessage({type:'pmk-quiz-mobile-step',offset:Math.max(0,parseFloat(modal.style.top)-80),height:document.body.scrollHeight},'*');
-
-
-    else modal.scrollIntoView({block:'center'});
-
-
-    return;
-
-
-  }
-
-
-  continueCheckout();
-
-
-}
+function goToContacts() { if (!state.rugs.length) return; calculateOrder(); continueCheckout(); }
 
 
 function acceptRugOffer() {
@@ -6520,6 +6315,8 @@ function syncLoyalControls() {
 }
 
 
+function setDeliveryZone(value) { state.deliveryZone = value === 'suburb' ? 'suburb' : 'city'; renderRugList(); }
+
 function toggleLoyal() {
 
 
@@ -6577,10 +6374,7 @@ function renderOrderResult() {
   });
 
 
-  addLine(lines,'Забор и доставка по Нижнему Новгороду',fmt(order.deliveryPayable)+' ₽','');
-
-
-  if (order.conditionerSaving) addLine(lines,'Подарочные кондиционеры: '+order.freeCount,'−'+fmt(order.conditionerSaving)+' ₽','discount');
+  addLine(lines,order.delivery?'Забор и доставка по пригороду':'Забор и доставка по Нижнему Новгороду',order.delivery?'+'+fmt(order.deliveryPayable)+' ₽':'Включено','');
 
 
   if (order.savings) addLine(lines,'Ваша экономия',fmt(order.savings)+' ₽','discount');
@@ -6668,7 +6462,7 @@ function buildOrderData() {
         total:line.total,originalTotal:line.raw.total,washing:line.raw.washing,conditioner:line.conditioner,
 
 
-        conditionerGift:line.gift,washDiscount:line.washDiscount,loyalDiscount:line.loyalDiscount};
+        conditionerGift:false,washDiscount:0,loyalDiscount:line.loyalDiscount};
 
 
     }),
@@ -6677,10 +6471,10 @@ function buildOrderData() {
     servicesTotal:order.servicesTotal,discount:order.discount+order.conditionerSaving,discountPercent:order.discountPercent,
 
 
-    delivery:order.delivery,deliveryDiscount:order.deliveryDiscount,minOrderAdjustment:order.minOrderAdjustment,total:order.total,
+    delivery:order.delivery,deliveryZone:state.deliveryZone,deliveryDiscount:order.deliveryDiscount,minOrderAdjustment:order.minOrderAdjustment,total:order.total,
 
 
-    promotions:{additionalRugDiscount:order.washDiscount,loyalDiscount:order.loyalDiscount,conditionerSaving:order.conditionerSaving,freeConditioners:order.freeCount},
+    promotions:{loyalDiscount:order.loyalDiscount},
 
 
     timestamp:new Date().toISOString()
@@ -6965,7 +6759,7 @@ function updateReferral() {
     var q=referralQuote(state.rugs);
 
 
-    box.textContent='После подтверждения менеджером: '+fmt(q.total)+' ₽. Скидка 5% — '+fmt(q.discount)+' ₽; кондиционер для '+q.freeCount+' ковра — 0 ₽ вместо '+fmt(q.conditionerSaving)+' ₽. Одна обработка в подарок; остальные выбранные обработки платные. Другие скидки и подарок на каждый третий кондиционер заменяются условиями рекомендации. До проверки действует обычный расчёт. Минимальный заказ '+fmt(PRICES.min_order)+' ₽.';
+    box.textContent='Менеджер проверит, были ли условия по рекомендации согласованы до 01.12.2026. Новая публичная акция со скидкой и подарочной обработкой не применяется. Минимальный заказ '+fmt(PRICES.min_order)+' ₽.';
 
 
   }else box.textContent=texts[status];
@@ -7007,7 +6801,7 @@ function updateReferral() {
         firstOrderRequired:true,paidCompletedReferrerOrderRequired:true,quote:referralQuote(state.rugs)};
 
 
-      data.comment='Рекомендация: '+referralFormat(state.referral.phone)+'. Проверить оплаченный завершённый заказ рекомендателя, первый заказ нового клиента и отсутствие повторного бонуса. Условия только после подтверждения менеджером: скидка 5% вместо других скидок, один кондиционер на один ковёр в подарок, остальные выбранные обработки платные; минимум 1800 ₽.';
+      data.comment='Рекомендация: '+referralFormat(state.referral.phone)+'. Менеджеру: проверить, были ли условия по рекомендации согласованы до 01.12.2026; не применять новую скидку/подарочную обработку автоматически.';
 
 
     }

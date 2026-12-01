@@ -1456,6 +1456,8 @@ body {
         <div class="contact-field">
           <label>Адрес доставки (с подъездом и этажом)</label>
           <input type="text" id="inp-email" placeholder="ул. Звездинка, д. 5, подъезд 2, этаж 3, кв. 25">
+          <label for="delivery-zone">Зона доставки</label>
+          <select id="delivery-zone" onchange="setDeliveryZone(this.value)"><option value="city">Нижний Новгород — включено</option><option value="suburb">Пригород — +500 ₽ за заказ туда и обратно</option></select>
         </div>
       </div>
       <div class="loyal-toggle" id="loyal-toggle" onclick="toggleLoyal()">
@@ -1502,32 +1504,34 @@ body {
 // ===== PRICES =====
 var PRICES = {
   base: {
-    'Безворсные (синтетика)': { price: 300, icon: '<img src="assets/quiz-img-02.jpg" style="width:144px;height:144px;object-fit:cover;border-radius:12px;flex-shrink:0;">',  desc: 'Синтетика, безворсовые' },
-    'Средний ворс (синтетика)': { price: 350, icon: '<img src="assets/quiz-img-03.jpg" style="width:144px;height:144px;object-fit:cover;border-radius:12px;flex-shrink:0;">',  desc: 'Синтетика, ворс до 1 см' },
-    'Средний ворс (шерсть)': { price: 400, icon: '<img src="assets/quiz-img-04.jpg" style="width:144px;height:144px;object-fit:cover;border-radius:12px;flex-shrink:0;">', desc: 'Шерсть, ворс до 1 см' },
-    'Высокий ворс (любой материал)': { price: 450, icon: '<img src="assets/quiz-img-05.jpg" style="width:144px;height:144px;object-fit:cover;border-radius:12px;flex-shrink:0;">', desc: 'Ворс более 1 см, любой материал' },
-    'Деликатные ткани (вискоза/шёлк/хлопок)': { price: 800, icon: '<img src="assets/quiz-img-06.png" style="width:144px;height:144px;object-fit:cover;border-radius:12px;flex-shrink:0;">', desc: 'Вискоза, шёлк, хлопок' },
+    'Безворсные (синтетика)': { price: 350, icon: '<img src="assets/quiz-img-02.jpg" style="width:144px;height:144px;object-fit:cover;border-radius:12px;flex-shrink:0;">',  desc: 'Синтетика, безворсовые' },
+    'Средний ворс (синтетика)': { price: 400, icon: '<img src="assets/quiz-img-03.jpg" style="width:144px;height:144px;object-fit:cover;border-radius:12px;flex-shrink:0;">',  desc: 'Синтетика, ворс до 1 см' },
+    'Средний ворс (шерсть)': { price: 450, icon: '<img src="assets/quiz-img-04.jpg" style="width:144px;height:144px;object-fit:cover;border-radius:12px;flex-shrink:0;">', desc: 'Шерсть, ворс до 1 см' },
+    'Высокий ворс (любой материал)': { price: 500, icon: '<img src="assets/quiz-img-05.jpg" style="width:144px;height:144px;object-fit:cover;border-radius:12px;flex-shrink:0;">', desc: 'Ворс более 1 см, любой материал' },
+    'Деликатные ткани (вискоза/шёлк/хлопок)': { price: 850, icon: '<img src="assets/quiz-img-06.png" style="width:144px;height:144px;object-fit:cover;border-radius:12px;flex-shrink:0;">', desc: 'Вискоза, шёлк, хлопок' },
   },
-  conditioner_per_rug: 350,
+  conditioner_per_rug: 300,
   odor_removal_per_rug: 700,
   odor_removal_large: 1000,
   odor_area_threshold: 6,
   pet_hair_per_m2: 150,
-  stain_per_rug: 600,  // Объединенная цена для пятен
+  stain_per_rug: 500,  // Локальное пятновыведение; сложное — 1 000 ₽
   pile_lift_per_m2: 150,
   ozonation_per_rug: 300,
   min_order: 1800,
   delivery: 0,
   loyal_percent: 10,
-  tiers: [{ min: 2, pct: 5 }, { min: 3, pct: 10 }]
+  tiers: []
 };
 
 var EXTRAS = [
-  { key: 'conditioner', label: 'Кондиционер для ковра', desc: 'После основной стирки помогает нейтрализовать остатки моющего средства, делает ворс мягче и приятнее на ощупь. Особенно рекомендуем для детских, шерстяных и ковров с длинным ворсом.', icon: '<img src="assets/quiz-img-07.png" style="width:144px;height:144px;object-fit:cover;border-radius:12px;flex-shrink:0;">', priceStr: '+350 ₽/ковёр', hint: 'Мягкость ворса и лёгкий свежий аромат' },
-  { key: 'odor', label: 'Удаление запаха мочи', desc: 'Это отдельная обработка источника запаха, а не маскировка ароматизатором. Состав выдерживается, растворяет пахнущие соединения в ворсе и основании, затем ковёр промывается.', icon: '<img src="assets/quiz-img-08.png" style="width:144px;height:144px;object-fit:cover;border-radius:12px;flex-shrink:0;">', priceStr: '+700 ₽ до 6 м² / +1000 ₽ более 6 м²', hint: 'Важно при моче детей, кошек и собак' },
+  { key: 'conditioner', label: 'Кондиционер для ковра', desc: 'После основной стирки помогает нейтрализовать остатки моющего средства, делает ворс мягче и приятнее на ощупь. Особенно рекомендуем для детских, шерстяных и ковров с длинным ворсом.', icon: '<img src="assets/quiz-img-07.png" style="width:144px;height:144px;object-fit:cover;border-radius:12px;flex-shrink:0;">', priceStr: '+300 ₽/ковёр', hint: 'Мягкость ворса и лёгкий свежий аромат' },
+  { key: 'odor', label: 'Удаление запаха мочи', desc: 'Это отдельная обработка источника запаха, а не маскировка ароматизатором. Состав выдерживается, растворяет пахнущие соединения в ворсе и основании, затем ковёр промывается.', icon: '<img src="assets/quiz-img-08.png" style="width:144px;height:144px;object-fit:cover;border-radius:12px;flex-shrink:0;">', priceStr: '+700 ₽ до 6 м² включительно / +1 000 ₽ свыше 6 м²', hint: 'Важно при моче детей, кошек и собак' },
   { key: 'pet_hair', label: 'Вычёсывание шерсти животных', desc: 'Шерсть часто забивается глубоко в ворс и не выходит полностью при обычной стирке. Механизированное вычёсывание помогает убрать волосы из глубины ковра.', icon: '<img src="assets/quiz-img-09.png" style="width:144px;height:144px;object-fit:cover;border-radius:12px;flex-shrink:0;">', priceStr: '+150 ₽/м²', hint: 'Для ковров после животных' },
-  { key: 'stain', label: 'Удаление пятен', desc: 'Отдельная работа со сложными пятнами: слаймы, маркеры, пластилин, пищевые и другие загрязнения. По пятнам даём честную гарантию до 95%, потому что старые пигменты могут закрепиться в волокне.', icon: '<img src="assets/quiz-img-10.png" style="width:144px;height:144px;object-fit:cover;border-radius:12px;flex-shrink:0;">', priceStr: '+600 ₽/ковёр', hint: 'Сложные пятна обрабатываются отдельно' },
+  { key: 'stain', label: 'Удаление пятен', desc: 'Отдельная работа со сложными пятнами: слаймы, маркеры, пластилин, пищевые и другие загрязнения. Результат зависит от материала и состава пятна; гарантированное удаление не обещаем.', icon: '<img src="assets/quiz-img-10.png" style="width:144px;height:144px;object-fit:cover;border-radius:12px;flex-shrink:0;">', priceStr: '500 ₽/ковёр локальное · 1 000 ₽/ковёр сложное', hint: 'Сложные пятна обрабатываются отдельно' },
+  { key: 'stain_complex', label: 'Сложное пятновыведение', desc: 'Отдельная работа со сложными пятнами: слаймы, маркеры, пластилин, пищевые и другие загрязнения. Результат зависит от материала и состава пятна; гарантированное удаление не обещаем.', icon: '<img src="assets/quiz-img-10.png" style="width:144px;height:144px;object-fit:cover;border-radius:12px;flex-shrink:0;">', priceStr: '+1 000 ₽/ковёр', hint: 'Сложные пятна обрабатываются отдельно' },
   { key: 'ozonation', label: 'Озонация ковра', desc: 'Дополнительная обработка озоном после стирки и сушки. Помогает освежить ковёр, снизить остаточные запахи и дополнительно обработать ворс от бактерий, клещей и аллергенов.', icon: '<div class="ozone-service-icon"><span>O₃</span><small>ozone</small></div>', priceStr: '+300 ₽/ковёр', hint: 'Рекомендуем для детских ковров, ковров после животных и при запахах' },
+  { key: 'express', label: 'Экспресс-стирка', desc: 'Доступность и срок выполнения подтвердит менеджер.', icon: '<div class="ozone-service-icon"><span>24</span><small>express</small></div>', priceStr: '+1 000 ₽/заказ', hint: 'После подтверждения менеджером' },
   { key: 'pile_lift', label: 'Расчёсывание и поднятие ворса', desc: 'После стирки длинный ворс может спутаться и лечь неравномерно. Расчёсывание помогает поднять ворс, уложить его аккуратнее и вернуть ковру более эстетичный вид.', icon: '<img src="assets/quiz-img-11.jpg" style="width:144px;height:144px;object-fit:cover;border-radius:12px;flex-shrink:0;">', priceStr: '+150 ₽/м²', hint: 'Рекомендуем для высокого ворса' }
 ];
 
@@ -1539,6 +1543,7 @@ var state = {
   // current rug being configured
   cur: { type: null, width: 2, length: 3, extras: {} },
   isLoyal: false,
+  deliveryZone: 'city',
   name: '', phone: '', email: ''
 };
 
@@ -1699,6 +1704,8 @@ function renderExtrasOptions() {
       '<div class="option-check" id="check-' + ex.key + '">' + (sel ? '✓' : '') + '</div>';
     tile.onclick = function() {
       state.cur.extras[ex.key] = !state.cur.extras[ex.key];
+      if (ex.key === 'stain') delete state.cur.extras.stain_complex;
+      if (ex.key === 'stain_complex') delete state.cur.extras.stain;
       renderExtrasOptions();
     };
     cont.appendChild(tile);
@@ -1711,8 +1718,8 @@ function calcRug(rug) {
   var base = PRICES.base[rug.type].price;
   
   // Автоматическое повышение цены для средний ворс синтетика при ширине ≥3м
-  if (rug.type === 'Средний ворс (синтетика)' && rug.width >= 3) {
-    base = 450; // Повышенная цена для широких ковров
+  if (rug.type === 'Средний ворс (синтетика)' && rug.width > 3) {
+    base = Math.max(base, 500); // Тариф только при ширине строго больше 3 м
   }
   
   var total = base * area;
@@ -1720,10 +1727,12 @@ function calcRug(rug) {
   if (rug.extras.conditioner) { total += PRICES.conditioner_per_rug; extras.push('Кондиционер'); }
   if (rug.extras.odor)        { var odorPrice = area <= PRICES.odor_area_threshold ? PRICES.odor_removal_per_rug : PRICES.odor_removal_large; total += odorPrice; extras.push('Удал. запаха'); }
   if (rug.extras.pet_hair)    { total += PRICES.pet_hair_per_m2 * area; extras.push('Шерсть жив.'); }
-  if (rug.extras.stain)       { total += PRICES.stain_per_rug; extras.push('Пятна'); }
+  if (rug.extras.stain_complex) { total += 1000; extras.push('Сложные пятна'); }
+  else if (rug.extras.stain) { total += 500; extras.push('Локальные пятна'); }
+  if (rug.extras.express) extras.push('Экспресс');
   if (rug.extras.pile_lift)   { total += PRICES.pile_lift_per_m2 * area; extras.push('Подъём ворса'); }
   if (rug.extras.ozonation)   { total += PRICES.ozonation_per_rug; extras.push('Озонация'); }
-  return { total: Math.round(total), area: area.toFixed(2), extras: extras };
+  return { total: total, area: area, extras: extras };
 }
 
 function fmt(n) { return new Intl.NumberFormat('ru-RU').format(Math.round(n)); }
@@ -1787,6 +1796,8 @@ function goToContacts() {
   showScreen(5);
 }
 
+function setDeliveryZone(value) { state.deliveryZone = value === 'suburb' ? 'suburb' : 'city'; showResult(); }
+
 function toggleLoyal() {
   state.isLoyal = !state.isLoyal;
   var el = document.getElementById('loyal-toggle');
@@ -1803,11 +1814,13 @@ function getDiscountPct() {
 
 function showResult() {
   var servicesTotal = state.rugs.reduce(function(acc, rug) { return acc + calcRug(rug).total; }, 0);
+  if (state.rugs.some(function(rug){ return rug.extras && rug.extras.express; })) servicesTotal += 1000;
+  var deliveryFee = state.deliveryZone === 'suburb' ? 500 : 0;
   var discPct = getDiscountPct();
-  var discAmt = Math.round(servicesTotal * discPct / 100);
+  var discAmt = Math.round((servicesTotal + deliveryFee) * discPct / 100);
   var afterDisc = servicesTotal - discAmt;
-  var grand = Math.max(afterDisc + PRICES.delivery, PRICES.min_order);
-  var appliedMin = grand - (afterDisc + PRICES.delivery);
+  var grand = Math.round(Math.max(afterDisc + deliveryFee, PRICES.min_order));
+  var appliedMin = grand - (afterDisc + deliveryFee);
 
   var lines = document.getElementById('result-lines');
   lines.innerHTML = '';
@@ -1826,7 +1839,7 @@ function showResult() {
     addLine(lines, 'Скидка ' + discPct + '% (' + reason + ')', '−' + fmt(discAmt) + ' ₽', 'discount');
   }
 
-  addLine(lines, 'Доставка (по городу)', fmt(PRICES.delivery) + ' ₽', '');
+  addLine(lines, deliveryFee ? 'Забор и доставка по пригороду' : 'Забор и доставка по Нижнему Новгороду', deliveryFee ? '+' + fmt(deliveryFee) + ' ₽' : 'Включено', '');
 
   var sep = document.createElement('div');
   sep.style.cssText = 'border-top:2px solid var(--border);margin:8px 0;';
@@ -1872,11 +1885,13 @@ function submitOrder() {
 
   // Пересчитываем итог с учётом актуальных данных
   var servicesTotal = state.rugs.reduce(function(acc, rug) { return acc + calcRug(rug).total; }, 0);
+  if (state.rugs.some(function(rug){ return rug.extras && rug.extras.express; })) servicesTotal += 1000;
+  var deliveryFee = state.deliveryZone === 'suburb' ? 500 : 0;
   var discPct = getDiscountPct();
-  var discAmt = Math.round(servicesTotal * discPct / 100);
+  var discAmt = Math.round((servicesTotal + deliveryFee) * discPct / 100);
   var afterDisc = servicesTotal - discAmt;
-  var grand = Math.max(afterDisc + PRICES.delivery, PRICES.min_order);
-  var appliedMin = grand - (afterDisc + PRICES.delivery);
+  var grand = Math.round(Math.max(afterDisc + deliveryFee, PRICES.min_order));
+  var appliedMin = grand - (afterDisc + deliveryFee);
 
   // Формируем данные для отправки в Google Apps Script → MAX
   var rugsData = state.rugs.map(function(rug, i) {
@@ -1900,7 +1915,8 @@ function submitOrder() {
     servicesTotal: servicesTotal,
     discount: discAmt,
     discountPercent: discPct,
-    delivery: PRICES.delivery,
+    delivery: deliveryFee,
+    deliveryZone: state.deliveryZone,
     minOrderAdjustment: appliedMin,
     total: grand,
     timestamp: new Date().toISOString()
