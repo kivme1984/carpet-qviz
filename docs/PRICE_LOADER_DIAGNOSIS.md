@@ -1,0 +1,7 @@
+# Price loader diagnosis — 2026-12-02
+
+Current public /api/site-prices returns 200, valid five base rates and all required extra-service fields. CORS header Access-Control-Allow-Origin:*. Actual published quiz was reopened and reloaded with CDP Network observation: site-prices request received HTTP 200, no Network.loadingFailed events. Price-loading message disappeared; selected 2x3 synthetic/flat rug successfully added to cart at 2100 RUB. No actual application submitted. Previous failure was intermittent; exact prior network error was not captured, so do not claim a proven DNS/TLS/CORS root cause or incorrect price values.
+
+Confirmed resilience weakness: published loader makes one request with a 12s timeout and leaves quiz blocked on any caught error; no in-page retry. Candidate now retries failed network/HTTP request once, offers explicit retry button after failure, rejects invalid/nonpositive/nonfinite base rates, sets ready only after applying/rendering and keeps calculations disabled on failure. No prices or CRM tariffs changed. No stale/local fallback prices silently used.
+
+node tests/pricing-loader.mjs PASS: first request failure then valid success, persistent offline, invalid payload, retry button. node tests/intake.mjs PASS incl parsing all inline scripts. Change remains in quiz PR2; no Pages main merge/publication performed in this diagnostic turn. Needs browser verification of candidate retry UI and published readback when deployed.

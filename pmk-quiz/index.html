@@ -6531,6 +6531,7 @@ function buildOrderData() {
 
 
 function submitOrder() {
+  if(document.getElementById('order-data-consent')?.checked!==true){alert('Подтвердите согласие на обработку данных заявки.');return;}
 
 
   // Собираем контактные данные
@@ -6569,9 +6570,6 @@ function submitOrder() {
   // URL Google Apps Script
 
 
-  var SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwPtjIMCq7uYlvIKyiTeAXDoRIXPsUzwKShYJatM3aONmwaS8YgsdP-F_awi83zBxQm3g/exec';
-
-
   // Показываем индикатор загрузки
 
 
@@ -6598,11 +6596,11 @@ function submitOrder() {
 
   (async function(){
     if(!window.PMKLeadPortal)throw Error('portal_unavailable');
-    var details=Object.assign({},orderData);delete details.name;delete details.phone;delete details.analytics;delete details.timestamp;
+    var details=Object.assign({},orderData);state.portalSubmissionId=state.portalSubmissionId||crypto.randomUUID();details.portalSubmissionId=state.portalSubmissionId;delete details.name;delete details.phone;delete details.analytics;delete details.timestamp;
     var receipt=await PMKLeadPortal.submit({source:'calculator',name:state.name,phone:state.phone,consent:document.getElementById('order-data-consent')?.checked===true,details:details});
     // Existing Calendar delivery remains a secondary best-effort channel.
     // Its opaque response is never used as proof of portal acceptance.
-    if(receipt.destination==='legacy'){window.pmkCalendarCopies=window.pmkCalendarCopies||new Set();if(!window.pmkCalendarCopies.has(receipt.id)){window.pmkCalendarCopies.add(receipt.id);fetch(SCRIPT_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/json'},body:JSON.stringify(orderData)}).catch(function(){});}}
+
     return receipt;
   })()
 
@@ -6643,7 +6641,7 @@ function submitOrder() {
     // Ошибка отправки (только если совсем не удалось отправить)
 
 
-    console.error('Ошибка отправки заявки:', error);
+    console.warn('Подтверждение заявки не получено');
 
 
     resultTitle.textContent = '⚠️ Ошибка отправки';
@@ -6659,6 +6657,7 @@ function submitOrder() {
 
 
 function restartQuiz() {
+  state.portalSubmissionId=null;
 
 
   state = { currentScreen: 1, history: [1], rugs: [], cur: { type: null, width: 2, length: 3, extras: {} }, isLoyal: false, nextRugId: 1, promo:{status:'unseen',beforeIds:[]}, editingRugId:null, giftCount:0, lastConditionerOffer:null, name: '', phone: '', email: '' };
@@ -7279,15 +7278,16 @@ window.PMKPerformance={version:'20261101-r3',getState:()=>({scans,documents:docu
 <script src="https://pmk-analytics.176.124.218.88.sslip.io/lead-client.js?v=20261101-r1" defer></script>
 <script>
 window.pmkPricesReady=false;
-(async function(){
+async function loadPmkPrices(){
+ if(window.pmkPricesLoading)return;window.pmkPricesLoading=true;
  var note=document.createElement('p');note.setAttribute('role','status');note.style.cssText='padding:10px;text-align:center';note.textContent='Загружаем актуальные цены…';document.body.prepend(note);
  try{
-  var response=await fetch('https://pmk-analytics.176.124.218.88.sslip.io/api/site-prices',{cache:'no-store',signal:AbortSignal.timeout(12000)});
+  var response;for(var attempt=0;attempt<2;attempt++){try{response=await fetch('https://pmk-analytics.176.124.218.88.sslip.io/api/site-prices',{cache:'no-store',signal:AbortSignal.timeout(12000)});if(!response.ok)throw Error('pricing_http');break;}catch(networkError){if(attempt===1)throw networkError;}}
   if(!response.ok)throw Error('pricing_unavailable');var config=await response.json(),p=config.prices;
-  if(!p||!Array.isArray(p.base)||p.base.length!==5)throw Error('invalid_pricing');
+  if(!p||!Array.isArray(p.base)||p.base.length!==5||p.base.some(function(v){return typeof v!=='number'||!Number.isFinite(v)||v<=0;}))throw Error('invalid_pricing');
   Object.keys(PRICES.base).forEach(function(key,i){PRICES.base[key].price=p.base[i];});
   Object.keys(p).forEach(function(key){if(key!=='base')PRICES[key]=p[key];});
-  window.pmkPricesReady=true;window.pmkPricingVersion=config.version;window.pmkPricingSource=config.source;
+  window.pmkPricingVersion=config.version;window.pmkPricingSource=config.source;
   var intro=document.querySelector('.value-price-card strong');if(intro)intro.textContent='от '+Math.min.apply(null,p.base)+' ₽/м²';
   var zone=document.querySelector('#delivery-zone option[value="suburb"]');if(zone)zone.textContent='Пригород — +'+p.suburb_delivery+' ₽ за заказ туда и обратно';
   if(typeof renderTypeOptions==='function')renderTypeOptions();
@@ -7295,9 +7295,10 @@ window.pmkPricesReady=false;
    if(map[ex.key])ex.priceStr='+'+fmt(p[map[ex.key]])+' ₽/'+(['pet_hair','pile_lift'].includes(ex.key)?'м²':ex.key==='express'?'заказ':'ковёр');
    if(ex.key==='odor')ex.priceStr='+'+fmt(p.odor_removal_per_rug)+' ₽ до '+p.odor_area_threshold+' м²; '+fmt(p.odor_removal_large)+' ₽ свыше';});
   var extrasBox=document.getElementById('extras-options');if(extrasBox)extrasBox.replaceChildren();if(typeof renderExtrasOptions==='function')renderExtrasOptions();
-  note.remove();
- }catch(e){note.textContent='Сейчас не удалось получить актуальные цены. Обновите страницу или уточните стоимость у менеджера.';}
-})();
+  window.pmkPricesReady=true;note.remove();
+ }catch(e){window.pmkPricesReady=false;note.textContent='Не удалось загрузить актуальные цены. ';var retry=document.createElement('button');retry.type='button';retry.textContent='Повторить загрузку';retry.onclick=function(){note.remove();loadPmkPrices();};note.append(retry);}finally{window.pmkPricesLoading=false;}
+}
+loadPmkPrices();
 </script>
 </body>
 
