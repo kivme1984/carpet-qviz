@@ -12,6 +12,6 @@ for(const mode of ['success','offline','no-consent']){
  const portal={submit:async input=>{calls++;ids.push(input.details.portalSubmissionId);if(mode==='offline')throw Error('offline');return{number:'02-12-2026-1',createdAt:new Date().toISOString(),destination:'legacy'};}};
  const context={crypto,document:{getElementById:get},state:{history:[]},buildOrderData:()=>({name:'Synthetic',phone:'+70000000000'}),window:{PMKLeadPortal:portal},PMKLeadPortal:portal,showScreen(){},alert(){},setTimeout:f=>f(),console:{warn(){}},Date,fetch:()=>{throw Error('Calendar must not be called by browser');}};
  vm.runInNewContext(code+';submitOrder();',context);await new Promise(r=>setImmediate(r));
- assert.equal(calls,mode==='no-consent'?0:1);if(mode==='success')assert.match(get('result-title').textContent,/РїСЂРёРЅСЏС‚Р°/);if(mode==='offline')assert.match(get('result-title').textContent,/РћС€РёР±РєР°/);
+ assert.equal(calls,mode==='no-consent'?0:1);if(mode==='success')assert.ok(get('result-title').textContent.includes('02-12-2026-1'));if(mode==='offline')assert.ok(get('result-title').textContent.codePointAt(0)===9888);
 }
 console.log('PASS all quiz scripts parse; all entries use portal; success/offline/consent; no blind Calendar submission');
