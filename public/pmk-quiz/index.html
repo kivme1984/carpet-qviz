@@ -59,7 +59,7 @@
     margin: 0 auto;
     padding-top: 8px;
   }
-  
+
   /* Мобильная версия */
   @media (max-width: 768px) {
     .quiz-wrapper {
@@ -93,7 +93,7 @@
     text-transform: uppercase;
   }
   .step-label span:last-child { color: var(--yellow); font-weight: 700; }
-  
+
   /* Hide progress on welcome screen */
   .quiz-wrapper.welcome-screen .step-label,
   .quiz-wrapper.welcome-screen .progress-track {
@@ -211,7 +211,7 @@
   }
   .input-group { display: flex; flex-direction: column; gap: 8px; }
   .input-group label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; font-weight: 700; }
-  
+
   /* Slider styles */
   .slider-container {
     display: flex;
@@ -366,7 +366,7 @@
     padding: 8px 0 32px;
   }
   .result-emoji { font-size: 56px; margin-bottom: 16px; display: block; }
-  
+
   /* Пульсирующая желтая звезда */
   .pulsing-star {
     font-size: 72px;
@@ -376,7 +376,7 @@
     animation: pulseStar 1.5s ease-in-out infinite;
     filter: drop-shadow(0 0 12px rgba(245, 197, 24, 0.6));
   }
-  
+
   @keyframes pulseStar {
     0%, 100% {
       transform: scale(1);
@@ -387,7 +387,7 @@
       opacity: 0.85;
     }
   }
-  
+
   .result-title { font-family: 'Manrope', sans-serif; font-size: 28px; font-weight: 900; margin-bottom: 8px; }
   .result-sub { color: var(--muted); font-size: 14px; }
 
@@ -1470,7 +1470,7 @@ body {
       </div>
       <div class="btn-row">
         <button class="btn btn-ghost" onclick="goBack()">← Назад</button>
-        <button class="btn btn-primary" onclick="submitOrder()">Отправить заявку ✓</button>
+        <label style="display:block;margin:12px 0"><input type="checkbox" id="public-order-consent"> Согласен на обработку данных заявки</label><button class="btn btn-primary" onclick="submitOrder()">Отправить заявку ✓</button>
       </div>
     </div>
   </div>
@@ -1582,7 +1582,7 @@ function showScreen(n, isBack) {
   if (isBack) target.classList.add('back');
   target.classList.add('active');
   state.currentScreen = n;
-  
+
   // Hide/show progress bar
   var wrapper = document.querySelector('.quiz-wrapper');
   if (n === 0) {
@@ -1590,7 +1590,7 @@ function showScreen(n, isBack) {
   } else {
     wrapper.classList.remove('welcome-screen');
   }
-  
+
   updateProgress();
   requestAnimationFrame(scrollQuizIntoView);
 }
@@ -1631,7 +1631,7 @@ function renderTypeOptions() {
     var info = PRICES.base[k];
     var tile = document.createElement('div');
     tile.className = 'option-tile' + (state.cur.type === k ? ' selected' : '');
-    
+
     // Применяем фоновое изображение, если оно есть
     if (info.bgImage) {
       tile.style.backgroundImage = 'url(' + info.bgImage + ')';
@@ -1639,7 +1639,7 @@ function renderTypeOptions() {
       tile.style.backgroundPosition = 'center';
       tile.style.backgroundRepeat = 'no-repeat';
     }
-    
+
     tile.innerHTML =
       '<span class="option-icon">' + info.icon + '</span>' +
       '<div class="option-text"><div>' + k + '</div><div class="option-price">' + info.desc + '</div></div>' +
@@ -1672,11 +1672,11 @@ function updateSliders(sourceSlider) {
   var l = parseFloat(document.getElementById('inp-length').value) || 0;
   state.cur.width = w;
   state.cur.length = l;
-  
+
   // Обновляем отображение значений
   document.getElementById('width-display').textContent = w.toFixed(1);
   document.getElementById('length-display').textContent = l.toFixed(1);
-  
+
   // Обновляем площадь
   document.getElementById('area-display').textContent = (w * l).toFixed(2) + ' м²';
 }
@@ -1716,12 +1716,12 @@ function renderExtrasOptions() {
 function calcRug(rug) {
   var area = rug.width * rug.length;
   var base = PRICES.base[rug.type].price;
-  
+
   // Автоматическое повышение цены для средний ворс синтетика при ширине ≥3м
   if (rug.type === 'Средний ворс (синтетика)' && rug.width > 3) {
     base = Math.max(base, 500); // Тариф только при ширине строго больше 3 м
   }
-  
+
   var total = base * area;
   var extras = [];
   if (rug.extras.conditioner) { total += PRICES.conditioner_per_rug; extras.push('Кондиционер'); }
@@ -1872,6 +1872,7 @@ function addLine(cont, label, value, cls) {
 // syncUcalc удалена - больше не используется
 
 function submitOrder() {
+ if(document.getElementById('public-order-consent')?.checked!==true){alert('Подтвердите согласие на обработку данных заявки.');return;}
   // Собираем контактные данные
   state.name = document.getElementById('inp-name').value.trim();
   state.phone = document.getElementById('inp-phone').value.trim();
@@ -1923,7 +1924,6 @@ function submitOrder() {
   };
 
   // URL Google Apps Script
-  var SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwPtjIMCq7uYlvIKyiTeAXDoRIXPsUzwKShYJatM3aONmwaS8YgsdP-F_awi83zBxQm3g/exec';
 
   // Показываем индикатор загрузки
   var resultTitle = document.getElementById('result-title');
@@ -1934,19 +1934,12 @@ function submitOrder() {
   showScreen(6);
 
   // Отправляем данные
-  fetch(SCRIPT_URL, {
-    method: 'POST',
-    mode: 'no-cors', // Google Apps Script требует no-cors
-    headers: {
-      'Content-Type': 'application/json'
-    },
-    body: JSON.stringify(orderData)
-  })
-  .then(function() {
-    // no-cors не даёт читать response
+  (async function(){if(!window.PMKLeadPortal)throw Error('portal_unavailable');var details=Object.assign({},orderData);state.portalSubmissionId=state.portalSubmissionId||crypto.randomUUID();details.portalSubmissionId=state.portalSubmissionId;delete details.name;delete details.phone;delete details.timestamp;return PMKLeadPortal.submit({source:'calculator',name:state.name,phone:state.phone,consent:true,details:details});})()
+  .then(function(receipt) {
+    // durable portal receipt; legacy comment: не даёт читать response
     // Показываем успех с небольшой задержкой для визуального эффекта
     setTimeout(function() {
-      resultTitle.textContent = state.name + ', заявка принята! ✓';
+      resultTitle.textContent = 'Заявка № '+receipt.number+' принята';
       resultSub.textContent = 'Мы свяжемся с вами в ближайшее время по номеру ' + state.phone;
       // Скрываем кнопку "Оформить заказ" - заявка уже отправлена
       document.getElementById('btn-order').style.display = 'none';
@@ -1954,13 +1947,15 @@ function submitOrder() {
   })
   .catch(function(error) {
     // Ошибка отправки (только если совсем не удалось отправить)
-    console.error('Ошибка отправки заявки:', error);
+    console.warn('Подтверждение заявки не получено');
     resultTitle.textContent = '⚠️ Ошибка отправки';
     resultSub.textContent = 'Позвоните нам напрямую: +7 (904) 929-35-45 или напишите в VK';
   });
 }
 
 function restartQuiz() {
+ document.getElementById('public-order-consent').checked=false;
+  state.portalSubmissionId=null;
   state = { currentScreen: 1, history: [1], rugs: [], cur: { type: null, width: 2, length: 3, extras: {} }, isLoyal: false, name: '', phone: '', email: '' };
   var loyalToggle = document.getElementById('loyal-toggle');
   if (loyalToggle) loyalToggle.classList.remove('on');
@@ -2012,5 +2007,5 @@ document.addEventListener('DOMContentLoaded', function() {
   }
 })();
 </script>
-</body>
+<script src="https://pmk-analytics.176.124.218.88.sslip.io/lead-client.js?v=20261202" defer></script></body>
 </html>

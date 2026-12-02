@@ -6531,6 +6531,7 @@ function buildOrderData() {
 
 
 function submitOrder() {
+  if(document.getElementById('order-data-consent')?.checked!==true){alert('Подтвердите согласие на обработку данных заявки.');return;}
 
 
   // Собираем контактные данные
@@ -6569,9 +6570,6 @@ function submitOrder() {
   // URL Google Apps Script
 
 
-  var SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwPtjIMCq7uYlvIKyiTeAXDoRIXPsUzwKShYJatM3aONmwaS8YgsdP-F_awi83zBxQm3g/exec';
-
-
   // Показываем индикатор загрузки
 
 
@@ -6598,11 +6596,11 @@ function submitOrder() {
 
   (async function(){
     if(!window.PMKLeadPortal)throw Error('portal_unavailable');
-    var details=Object.assign({},orderData);delete details.name;delete details.phone;delete details.analytics;delete details.timestamp;
+    var details=Object.assign({},orderData);state.portalSubmissionId=state.portalSubmissionId||crypto.randomUUID();details.portalSubmissionId=state.portalSubmissionId;delete details.name;delete details.phone;delete details.analytics;delete details.timestamp;
     var receipt=await PMKLeadPortal.submit({source:'calculator',name:state.name,phone:state.phone,consent:document.getElementById('order-data-consent')?.checked===true,details:details});
     // Existing Calendar delivery remains a secondary best-effort channel.
     // Its opaque response is never used as proof of portal acceptance.
-    if(receipt.destination==='legacy'){window.pmkCalendarCopies=window.pmkCalendarCopies||new Set();if(!window.pmkCalendarCopies.has(receipt.id)){window.pmkCalendarCopies.add(receipt.id);fetch(SCRIPT_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/json'},body:JSON.stringify(orderData)}).catch(function(){});}}
+
     return receipt;
   })()
 
@@ -6643,7 +6641,7 @@ function submitOrder() {
     // Ошибка отправки (только если совсем не удалось отправить)
 
 
-    console.error('Ошибка отправки заявки:', error);
+    console.warn('Подтверждение заявки не получено');
 
 
     resultTitle.textContent = '⚠️ Ошибка отправки';
@@ -6659,6 +6657,7 @@ function submitOrder() {
 
 
 function restartQuiz() {
+  state.portalSubmissionId=null;
 
 
   state = { currentScreen: 1, history: [1], rugs: [], cur: { type: null, width: 2, length: 3, extras: {} }, isLoyal: false, nextRugId: 1, promo:{status:'unseen',beforeIds:[]}, editingRugId:null, giftCount:0, lastConditionerOffer:null, name: '', phone: '', email: '' };
