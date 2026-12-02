@@ -4803,7 +4803,7 @@ var PRICES = {
   loyal_percent: 10,
 
 
-  additional_rug_percent: 10
+  additional_rug_percent: 10, suburb_delivery:500,express:1000,stain_complex:1000,offer_seconds:15
 
 
 };
@@ -5666,7 +5666,7 @@ function calcRug(rug) {
   var rate = PRICES.base[rug.type].price;
 
 
-  if (rug.type === 'Средний ворс (синтетика)' && rug.width > 3) rate = Math.max(rate, 500);
+  if (rug.type === 'Средний ворс (синтетика)' && rug.width > 3) rate = Math.max(rate, PRICES.base['Высокий ворс (любой материал)'].price);
 
 
   var washing = rate * area, otherExtras = 0, extras = [];
@@ -5684,8 +5684,8 @@ function calcRug(rug) {
   if (rug.extras.pet_hair) { otherExtras += PRICES.pet_hair_per_m2 * area; extras.push('Шерсть жив.'); }
 
 
-  if (rug.extras.stain_complex) { otherExtras += 1000; extras.push('Сложные пятна'); }
-  else if (rug.extras.stain) { otherExtras += 500; extras.push('Локальные пятна'); }
+  if (rug.extras.stain_complex) { otherExtras += PRICES.stain_complex; extras.push('Сложные пятна'); }
+  else if (rug.extras.stain) { otherExtras += PRICES.stain_per_rug; extras.push('Локальные пятна'); }
   if (rug.extras.express) extras.push('Экспресс');
 
 
@@ -5722,8 +5722,8 @@ function priceOrder(rugs, isLoyal, promo) {
     washDiscount += line.washDiscount;
   });
   var services = lines.reduce(function(sum,line){ return sum + line.total; },0);
-  if (rugs.some(function(rug){ return rug.extras && rug.extras.express; })) services += 1000;
-  var delivery = state.deliveryZone === 'suburb' ? 500 : 0;
+  if (rugs.some(function(rug){ return rug.extras && rug.extras.express; })) services += PRICES.express;
+  var delivery = state.deliveryZone === 'suburb' ? PRICES.suburb_delivery : PRICES.delivery;
   var gross = services + delivery;
   var loyalDiscount = isLoyal ? Math.round(gross * PRICES.loyal_percent / 100) : 0;
   var afterDiscount = gross - loyalDiscount;
@@ -5819,6 +5819,7 @@ function fmt(n) { return new Intl.NumberFormat('ru-RU').format(Math.round(n)); }
 
 
 function addCurrentRug() {
+  if(!window.pmkPricesReady){alert('Прайс пока недоступен. Обновите страницу или свяжитесь с менеджером.');return;}
 
 
   if (!state.cur.type) { alert('Выберите тип ковра'); return; }
@@ -6116,7 +6117,7 @@ function renderRugList() {
 
 
 
-function renderConditionerOffer(order) { var el=document.getElementById('conditioner-offer'); if(!el)return; var count=state.rugs.length; el.hidden=count<1; el.innerHTML=count?'<strong>Дополнительная обработка кондиционером</strong><p>Можно выбрать для каждого ковра отдельно — 300 ₽ за ковёр.</p>':''; }
+function renderConditionerOffer(order) { var el=document.getElementById('conditioner-offer'); if(!el)return; var count=state.rugs.length; el.hidden=count<1; el.innerHTML=count?'<strong>Дополнительная обработка кондиционером</strong><p>Можно выбрать для каждого ковра отдельно — '+fmt(PRICES.conditioner_per_rug)+' ₽ за ковёр.</p>':''; }
 
 
 function trackConditionerOffer() {
@@ -6267,19 +6268,20 @@ function pmkRememberCount(){
   try{sessionStorage.setItem('pmk-rug-offer-v1',JSON.stringify(pmkOfferState));}catch(e){}
 }
 function goToContacts() {
+  if(!window.pmkPricesReady){alert('Не удалось получить актуальный прайс. Обновите страницу.');return;}
   if(!state.rugs.length)return;
   pmkRememberCount(); calculateOrder();
-  if(pmkOfferState.status){continueCheckout();return;}
+  if(pmkOfferState.status||!PRICES.additional_rug_percent){continueCheckout();return;}
   pmkOfferState.threshold=pmkOfferState.maxCount;
-  pmkOfferState.status='shown';pmkOfferState.expires=Date.now()+15000;pmkRememberCount();
+  pmkOfferState.status='shown';pmkOfferState.expires=Date.now()+PRICES.offer_seconds*1000;pmkRememberCount();
   state.promo={status:'shown',beforeIds:state.rugs.map(function(r){return r.id;})};
   var dialog=document.getElementById('rug-discount-offer');
   pmkOfferText(document.getElementById('rug-offer-title'),'У нас для вас есть индивидуальное предложение');
-  pmkOfferText(document.getElementById('rug-offer-accept'),'Добавить ковёр со скидкой 10%');
+  pmkOfferText(document.getElementById('rug-offer-accept'),'Добавить ковёр со скидкой '+PRICES.additional_rug_percent+'%');
   var description=document.getElementById('rug-offer-description');
   function tick(){
     var left=Math.max(0,Math.ceil((pmkOfferState.expires-Date.now())/1000));
-    pmkOfferText(description,'Скидка 10% на стирку '+(pmkOfferState.threshold+1)+'-го и последующих ковров. Предложение действует ещё '+left+' сек.');
+    pmkOfferText(description,'Скидка '+PRICES.additional_rug_percent+'% на стирку '+(pmkOfferState.threshold+1)+'-го и последующих ковров. Предложение действует ещё '+left+' сек.');
     if(!left && pmkOfferState.status==='shown'){clearInterval(timer);declineRugOffer();}
     if(pmkOfferState.status!=='shown')clearInterval(timer);
   }
@@ -7275,6 +7277,28 @@ window.PMKPerformance={version:'20261101-r3',getState:()=>({scans,documents:docu
 })();
 </script>
 <script src="https://pmk-analytics.176.124.218.88.sslip.io/lead-client.js?v=20261101-r1" defer></script>
+<script>
+window.pmkPricesReady=false;
+(async function(){
+ var note=document.createElement('p');note.setAttribute('role','status');note.style.cssText='padding:10px;text-align:center';note.textContent='Загружаем актуальные цены…';document.body.prepend(note);
+ try{
+  var response=await fetch('https://pmk-analytics.176.124.218.88.sslip.io/api/site-prices',{cache:'no-store',signal:AbortSignal.timeout(12000)});
+  if(!response.ok)throw Error('pricing_unavailable');var config=await response.json(),p=config.prices;
+  if(!p||!Array.isArray(p.base)||p.base.length!==5)throw Error('invalid_pricing');
+  Object.keys(PRICES.base).forEach(function(key,i){PRICES.base[key].price=p.base[i];});
+  Object.keys(p).forEach(function(key){if(key!=='base')PRICES[key]=p[key];});
+  window.pmkPricesReady=true;window.pmkPricingVersion=config.version;window.pmkPricingSource=config.source;
+  var intro=document.querySelector('.value-price-card strong');if(intro)intro.textContent='от '+Math.min.apply(null,p.base)+' ₽/м²';
+  var zone=document.querySelector('#delivery-zone option[value="suburb"]');if(zone)zone.textContent='Пригород — +'+p.suburb_delivery+' ₽ за заказ туда и обратно';
+  if(typeof renderTypeOptions==='function')renderTypeOptions();
+  EXTRAS.forEach(function(ex){var map={conditioner:'conditioner_per_rug',pet_hair:'pet_hair_per_m2',pile_lift:'pile_lift_per_m2',ozonation:'ozonation_per_rug',express:'express',stain:'stain_per_rug',stain_complex:'stain_complex'};
+   if(map[ex.key])ex.priceStr='+'+fmt(p[map[ex.key]])+' ₽/'+(['pet_hair','pile_lift'].includes(ex.key)?'м²':ex.key==='express'?'заказ':'ковёр');
+   if(ex.key==='odor')ex.priceStr='+'+fmt(p.odor_removal_per_rug)+' ₽ до '+p.odor_area_threshold+' м²; '+fmt(p.odor_removal_large)+' ₽ свыше';});
+  var extrasBox=document.getElementById('extras-options');if(extrasBox)extrasBox.replaceChildren();if(typeof renderExtrasOptions==='function')renderExtrasOptions();
+  note.remove();
+ }catch(e){note.textContent='Сейчас не удалось получить актуальные цены. Обновите страницу или уточните стоимость у менеджера.';}
+})();
+</script>
 </body>
 
 
