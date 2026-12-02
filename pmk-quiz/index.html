@@ -4803,7 +4803,7 @@ var PRICES = {
   loyal_percent: 10,
 
 
-  additional_rug_percent: 0
+  additional_rug_percent: 10
 
 
 };
@@ -5712,7 +5712,16 @@ function priceOrder(rugs, isLoyal, promo) {
       payableBeforeDiscount:raw.total, total:raw.total };
   });
   var selected = lines.filter(function(line){ return line.conditioner > 0; }).length;
-  var services = lines.reduce(function(sum,line){ return sum + line.raw.total; },0);
+  var threshold = Number(pmkOfferState.threshold || 0);
+  var active = pmkOfferState.status === 'accepted';
+  var washDiscount = 0;
+  lines.forEach(function(line, index) {
+    line.eligible = active && index >= threshold;
+    line.washDiscount = line.eligible ? Math.round(line.raw.washing * PRICES.additional_rug_percent / 100) : 0;
+    line.total -= line.washDiscount;
+    washDiscount += line.washDiscount;
+  });
+  var services = lines.reduce(function(sum,line){ return sum + line.total; },0);
   if (rugs.some(function(rug){ return rug.extras && rug.extras.express; })) services += 1000;
   var delivery = state.deliveryZone === 'suburb' ? 500 : 0;
   var gross = services + delivery;
@@ -5721,19 +5730,19 @@ function priceOrder(rugs, isLoyal, promo) {
   var minimum = rugs.length ? Math.max(0, PRICES.min_order - afterDiscount) : 0;
   var discountLeft = loyalDiscount;
   if (isLoyal) lines.forEach(function(line){
-    var allocation = Math.min(discountLeft, Math.round(line.raw.total * PRICES.loyal_percent / 100));
+    var allocation = Math.min(discountLeft, Math.round(line.total * PRICES.loyal_percent / 100));
     line.loyalDiscount = allocation;
-    line.total = line.raw.total - allocation;
+    line.total -= allocation;
     discountLeft -= allocation;
   });
   var deliveryDiscount = loyalDiscount - lines.reduce(function(sum,line){return sum+line.loyalDiscount;},0);
   return { lines:lines, selectedConditioners:selected, freeCount:0,
     conditionerTotal:selected * PRICES.conditioner_per_rug, conditionerSaving:0,
-    servicesTotal:services, paidServices:services, washDiscount:0, loyalDiscount:loyalDiscount,
-    discount:loyalDiscount, discountPercent:isLoyal?PRICES.loyal_percent:0,
+    servicesTotal:services, paidServices:services, washDiscount:washDiscount, loyalDiscount:loyalDiscount,
+    discount:loyalDiscount+washDiscount, discountPercent:isLoyal?PRICES.loyal_percent:0,
     delivery:delivery, deliveryDiscount:deliveryDiscount, deliveryPayable:delivery-deliveryDiscount,
-    minOrderAdjustment:minimum, savings:loyalDiscount, total:rugs.length?Math.round(Math.max(PRICES.min_order,afterDiscount)):0,
-    promotionActive:false };
+    minOrderAdjustment:minimum, savings:loyalDiscount+washDiscount, total:rugs.length?Math.round(Math.max(PRICES.min_order,afterDiscount)):0,
+    promotionActive:active };
 }
 
 function ensureRugIds() {
@@ -5776,6 +5785,7 @@ function calculateOrder() {
 
 
   ensureRugIds();
+  pmkRememberCount();
 
 
   if (state.promo.status === 'accepted' && !state.rugs.some(function(r) { return state.promo.beforeIds.indexOf(r.id) >= 0; })) {
@@ -5824,6 +5834,7 @@ function addCurrentRug() {
 
 
   ensureRugIds();
+  pmkRememberCount();
 
 
   state.cur.width = w; state.cur.length = l;
@@ -6249,7 +6260,32 @@ function continueCheckout() {
 }
 
 
-function goToContacts() { if (!state.rugs.length) return; calculateOrder(); continueCheckout(); }
+var pmkOfferState = (function(){try{return JSON.parse(sessionStorage.getItem('pmk-rug-offer-v1'))||{};}catch(e){return {};}})();
+function pmkOfferText(node,value){node.textContent=value;}
+function pmkRememberCount(){
+  if(pmkOfferState.status !== 'accepted') pmkOfferState.maxCount=Math.max(pmkOfferState.maxCount||0,state.rugs.length);
+  try{sessionStorage.setItem('pmk-rug-offer-v1',JSON.stringify(pmkOfferState));}catch(e){}
+}
+function goToContacts() {
+  if(!state.rugs.length)return;
+  pmkRememberCount(); calculateOrder();
+  if(pmkOfferState.status){continueCheckout();return;}
+  pmkOfferState.threshold=pmkOfferState.maxCount;
+  pmkOfferState.status='shown';pmkOfferState.expires=Date.now()+15000;pmkRememberCount();
+  state.promo={status:'shown',beforeIds:state.rugs.map(function(r){return r.id;})};
+  var dialog=document.getElementById('rug-discount-offer');
+  pmkOfferText(document.getElementById('rug-offer-title'),'У нас для вас есть индивидуальное предложение');
+  pmkOfferText(document.getElementById('rug-offer-accept'),'Добавить ковёр со скидкой 10%');
+  var description=document.getElementById('rug-offer-description');
+  function tick(){
+    var left=Math.max(0,Math.ceil((pmkOfferState.expires-Date.now())/1000));
+    pmkOfferText(description,'Скидка 10% на стирку '+(pmkOfferState.threshold+1)+'-го и последующих ковров. Предложение действует ещё '+left+' сек.');
+    if(!left && pmkOfferState.status==='shown'){clearInterval(timer);declineRugOffer();}
+    if(pmkOfferState.status!=='shown')clearInterval(timer);
+  }
+  dialog.showModal();var timer=setInterval(tick,250);tick();
+  promotionEvent('calculator_offer_shown',{count:state.rugs.length,percent:10});
+}
 
 
 function acceptRugOffer() {
@@ -6258,6 +6294,8 @@ function acceptRugOffer() {
   if (state.promo.status !== 'shown') return;
 
 
+  if(Date.now()>pmkOfferState.expires){declineRugOffer();return;}
+  pmkOfferState.status='accepted';pmkRememberCount();
   ensureRugIds();
 
 
@@ -6283,6 +6321,7 @@ function declineRugOffer() {
 
 
   state.promo.status = 'declined';
+  pmkOfferState.status='declined';pmkRememberCount();
 
 
   document.getElementById('rug-discount-offer').close();
