@@ -7278,15 +7278,16 @@ window.PMKPerformance={version:'20261101-r3',getState:()=>({scans,documents:docu
 <script src="https://pmk-analytics.176.124.218.88.sslip.io/lead-client.js?v=20261101-r1" defer></script>
 <script>
 window.pmkPricesReady=false;
-(async function(){
+async function loadPmkPrices(){
+ if(window.pmkPricesLoading)return;window.pmkPricesLoading=true;
  var note=document.createElement('p');note.setAttribute('role','status');note.style.cssText='padding:10px;text-align:center';note.textContent='Загружаем актуальные цены…';document.body.prepend(note);
  try{
-  var response=await fetch('https://pmk-analytics.176.124.218.88.sslip.io/api/site-prices',{cache:'no-store',signal:AbortSignal.timeout(12000)});
+  var response;for(var attempt=0;attempt<2;attempt++){try{response=await fetch('https://pmk-analytics.176.124.218.88.sslip.io/api/site-prices',{cache:'no-store',signal:AbortSignal.timeout(12000)});if(!response.ok)throw Error('pricing_http');break;}catch(networkError){if(attempt===1)throw networkError;}}
   if(!response.ok)throw Error('pricing_unavailable');var config=await response.json(),p=config.prices;
-  if(!p||!Array.isArray(p.base)||p.base.length!==5)throw Error('invalid_pricing');
+  if(!p||!Array.isArray(p.base)||p.base.length!==5||p.base.some(function(v){return typeof v!=='number'||!Number.isFinite(v)||v<=0;}))throw Error('invalid_pricing');
   Object.keys(PRICES.base).forEach(function(key,i){PRICES.base[key].price=p.base[i];});
   Object.keys(p).forEach(function(key){if(key!=='base')PRICES[key]=p[key];});
-  window.pmkPricesReady=true;window.pmkPricingVersion=config.version;window.pmkPricingSource=config.source;
+  window.pmkPricingVersion=config.version;window.pmkPricingSource=config.source;
   var intro=document.querySelector('.value-price-card strong');if(intro)intro.textContent='от '+Math.min.apply(null,p.base)+' ₽/м²';
   var zone=document.querySelector('#delivery-zone option[value="suburb"]');if(zone)zone.textContent='Пригород — +'+p.suburb_delivery+' ₽ за заказ туда и обратно';
   if(typeof renderTypeOptions==='function')renderTypeOptions();
@@ -7294,9 +7295,10 @@ window.pmkPricesReady=false;
    if(map[ex.key])ex.priceStr='+'+fmt(p[map[ex.key]])+' ₽/'+(['pet_hair','pile_lift'].includes(ex.key)?'м²':ex.key==='express'?'заказ':'ковёр');
    if(ex.key==='odor')ex.priceStr='+'+fmt(p.odor_removal_per_rug)+' ₽ до '+p.odor_area_threshold+' м²; '+fmt(p.odor_removal_large)+' ₽ свыше';});
   var extrasBox=document.getElementById('extras-options');if(extrasBox)extrasBox.replaceChildren();if(typeof renderExtrasOptions==='function')renderExtrasOptions();
-  note.remove();
- }catch(e){note.textContent='Сейчас не удалось получить актуальные цены. Обновите страницу или уточните стоимость у менеджера.';}
-})();
+  window.pmkPricesReady=true;note.remove();
+ }catch(e){window.pmkPricesReady=false;note.textContent='Не удалось загрузить актуальные цены. ';var retry=document.createElement('button');retry.type='button';retry.textContent='Повторить загрузку';retry.onclick=function(){note.remove();loadPmkPrices();};note.append(retry);}finally{window.pmkPricesLoading=false;}
+}
+loadPmkPrices();
 </script>
 </body>
 
