@@ -7155,7 +7155,7 @@ document.addEventListener('DOMContentLoaded', function() {
 <!-- PMK_ANALYTICS_ADAPTER -->
 
 
-<script src="https://pmk-analytics.176.124.218.88.sslip.io/quiz-adapter.js"></script>
+<script src="https://pmk-crm.ru/site-intake/quiz-adapter.js"></script>
 
 
 <dialog id="rug-discount-offer" class="rug-offer-dialog" aria-labelledby="rug-offer-title" aria-describedby="rug-offer-description">
@@ -7275,14 +7275,14 @@ addEventListener('message',e=>{if(e.source===parent&&e.origin==='https://pro-moy
 window.PMKPerformance={version:'20261101-r3',getState:()=>({scans,documents:documents.size,pausedDecorations:controlled.size,reducedMotion:reduced.matches,lightweight,parentVisible})};
 })();
 </script>
-<script src="https://pmk-analytics.176.124.218.88.sslip.io/lead-client.js?v=20261101-r1" defer></script>
+<script src="https://pmk-crm.ru/site-intake/lead-client.js?v=20261101-r1" defer></script>
 <script>
 window.pmkPricesReady=false;
 async function loadPmkPrices(){
  if(window.pmkPricesLoading)return;window.pmkPricesLoading=true;
  var note=document.createElement('p');note.setAttribute('role','status');note.style.cssText='padding:10px;text-align:center';note.textContent='Загружаем актуальные цены…';document.body.prepend(note);
  try{
-  var response;for(var attempt=0;attempt<2;attempt++){try{response=await fetch('https://pmk-analytics.176.124.218.88.sslip.io/api/site-prices',{cache:'no-store',signal:AbortSignal.timeout(12000)});if(!response.ok)throw Error('pricing_http');break;}catch(networkError){if(attempt===1)throw networkError;}}
+  var response;for(var attempt=0;attempt<2;attempt++){try{response=await fetch('https://pmk-crm.ru/site-intake/api/site-prices',{cache:'no-store',signal:AbortSignal.timeout(12000)});if(!response.ok)throw Error('pricing_http');break;}catch(networkError){if(attempt===1)throw networkError;}}
   if(!response.ok)throw Error('pricing_unavailable');var config=await response.json(),p=config.prices;
   if(!p||!Array.isArray(p.base)||p.base.length!==5||p.base.some(function(v){return typeof v!=='number'||!Number.isFinite(v)||v<=0;}))throw Error('invalid_pricing');
   Object.keys(PRICES.base).forEach(function(key,i){PRICES.base[key].price=p.base[i];});
